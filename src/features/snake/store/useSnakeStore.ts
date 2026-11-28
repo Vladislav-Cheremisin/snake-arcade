@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { loadBestScore, saveBestScore } from '../model/bestScore'
 import {
   canChangeDirection,
   createInitialState,
@@ -15,7 +16,7 @@ export interface SnakeStore extends ReturnType<typeof createInitialState> {
 }
 
 export const useSnakeStore = create<SnakeStore>((set, get) => ({
-  ...createInitialState(),
+  ...createInitialState(Math.random, loadBestScore()),
 
   start: () => {
     if (get().status === 'idle') {
@@ -24,7 +25,7 @@ export const useSnakeStore = create<SnakeStore>((set, get) => ({
   },
 
   restart: () => {
-    set({ ...createInitialState(), status: 'playing' })
+    set({ ...createInitialState(Math.random, get().best), status: 'playing' })
   },
 
   changeDirection: (direction: Direction) => {
@@ -48,6 +49,12 @@ export const useSnakeStore = create<SnakeStore>((set, get) => ({
   },
 
   tick: (rng?: Rng) => {
-    set((state) => step(state, rng ?? Math.random))
+    const prev = get()
+    const next = step(prev, rng ?? Math.random)
+    // step чистый и не трогает storage — сохраняем рекорд здесь, при изменении.
+    if (next.best !== prev.best) {
+      saveBestScore(next.best)
+    }
+    set(next)
   },
 }))
