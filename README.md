@@ -1,6 +1,6 @@
 # Змейка (snake-arcade)
 
-Классическая браузерная «Змейка»: поле 20×20, рост за съеденную еду, столкновение со стеной или с собой завершает игру.
+Классическая браузерная «Змейка»: поле 20×20, +10 очков за съеденную еду, столкновение со стеной или с собой завершает игру. Лучший результат (рекорд) сохраняется в localStorage и показывается в HUD рядом со счётом.
 
 ## Управление
 
@@ -10,7 +10,9 @@
 - **Space** или **P** — пауза/продолжить; то же делает кнопка «Пауза» в HUD (работает и на тач-устройствах)
 - Автопауза при сворачивании вкладки (`visibilitychange`)
 - Первая клавиша/свайп/тап запускает игру
-- **«Начать заново»** — рестарт после Game Over
+- **«Начать заново»** — рестарт после Game Over (рекорд сохраняется)
+
+> Очки и рекорд: +10 за каждую еду; при Game Over рекорд обновляется, если счёт его побил, и хранится в localStorage (ключ `snake-arcade-best`).
 
 > Мобильная поддержка: свайпы (порог 30 px, `useSwipe` в `src/shared/hooks/`), экранный D-pad через медиа-запрос `(hover: none), (pointer: coarse)`, скролл при свайпе отключён (`touch-action: none` на доске).
 
@@ -22,9 +24,9 @@
 ## Архитектура (FSD)
 
 - `src/app/` — bootstrap (`main.tsx`), композиция `App`, глобальные стили
-- `src/widgets/game-board/` — виджет игры: рендер доски, клавиатура, Game Over, счёт
-- `src/features/snake/model/` — чистая игровая логика (без React): `step`, `checkCollision`, `spawnFood` (детерминированный rng), константы
-- `src/features/snake/store/` — zustand-стор и actions (`start`, `restart`, `changeDirection`, `tick`)
+- `src/widgets/game-board/` — виджет игры: рендер доски, клавиатура, Game Over, HUD со счётом и рекордом
+- `src/features/snake/model/` — чистая игровая логика (без React): `step`, `checkCollision`, `spawnFood` (детерминированный rng), `bestScore` (load/save в localStorage, сравнение со рекордом), константы
+- `src/features/snake/store/` — zustand-стор и actions (`start`, `restart`, `changeDirection`, `togglePause`, `tick`); запись рекорда в localStorage при game over
 - `src/shared/` — `useInterval`, `useSwipe` (свайп-управление), тестовый setup
 
 Игровой тик (≈120 мс) — через `useInterval` в компоненте, не в сторе.
