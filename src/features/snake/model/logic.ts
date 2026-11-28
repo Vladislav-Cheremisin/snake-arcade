@@ -1,3 +1,4 @@
+import { resolveBestScore } from './bestScore'
 import {
   BOARD_SIZE,
   DIRECTION_VECTORS,
@@ -38,12 +39,13 @@ export function spawnFood(snake: Point[], rng: Rng): Point {
   return { x: -1, y: -1 }
 }
 
-export function createInitialState(rng: Rng = Math.random): GameState {
+export function createInitialState(rng: Rng = Math.random, best = 0): GameState {
   return {
     snake: INITIAL_SNAKE.map((segment) => ({ ...segment })),
     direction: INITIAL_DIRECTION,
     food: spawnFood(INITIAL_SNAKE, rng),
     score: 0,
+    best,
     status: 'idle',
   }
 }
@@ -89,7 +91,14 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
   const snake = [head, ...body]
 
   if (checkCollision(snake)) {
-    return { ...state, snake, status: 'gameover' }
+    // При окончании игры рекорд обновляется (максимум), но НЕ сохраняется —
+    // персистентность — ответственность стора.
+    return {
+      ...state,
+      snake,
+      status: 'gameover',
+      best: resolveBestScore(state.score, state.best),
+    }
   }
 
   if (eatsFood) {

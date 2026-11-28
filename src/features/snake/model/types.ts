@@ -15,5 +15,7 @@ export interface GameState {
   direction: Direction
   food: Point
   score: number
+  /** Лучший результат за все игры (персистентен в localStorage). */
+  best: number
   status: GameStatus
 }

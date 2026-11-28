@@ -20,6 +20,7 @@ function playingState(overrides: Partial<GameState> = {}): GameState {
     direction: 'right',
     food: { x: 15, y: 10 },
     score: 0,
+    best: 0,
     status: 'playing',
     ...overrides,
   }
@@ -38,7 +39,7 @@ describe('step', () => {
     const state = playingState({ food: { x: 11, y: 10 } })
     const next = step(state, rng)
     expect(next.snake).toHaveLength(4)
-    expect(next.score).toBe(1)
+    expect(next.score).toBe(10)
     expect(next.food).not.toEqual({ x: 11, y: 10 })
   })
 
@@ -63,6 +64,37 @@ describe('step', () => {
     })
     const next = step(state, rng)
     expect(next.status).toBe('gameover')
+  })
+
+  it('gameover обновляет рекорд, если счёт его побил', () => {
+    const state = playingState({
+      snake: [
+        { x: BOARD_SIZE - 1, y: 5 },
+        { x: BOARD_SIZE - 2, y: 5 },
+      ],
+      direction: 'right',
+      score: 50,
+      best: 20,
+    })
+    const next = step(state, rng)
+    expect(next.status).toBe('gameover')
+    expect(next.best).toBe(50)
+    expect(next.score).toBe(50)
+  })
+
+  it('gameover не понижает рекорд при проигрыше до него', () => {
+    const state = playingState({
+      snake: [
+        { x: BOARD_SIZE - 1, y: 5 },
+        { x: BOARD_SIZE - 2, y: 5 },
+      ],
+      direction: 'right',
+      score: 10,
+      best: 80,
+    })
+    const next = step(state, rng)
+    expect(next.status).toBe('gameover')
+    expect(next.best).toBe(80)
   })
 
   it('столкновение с собой → gameover', () => {
@@ -137,6 +169,13 @@ describe('createInitialState', () => {
     const state = createInitialState(rng)
     expect(state.status).toBe('idle')
     expect(state.score).toBe(0)
+    expect(state.best).toBe(0)
     expect(state.snake).toEqual(INITIAL_SNAKE)
+  })
+
+  it('принимает сохранённый рекорд вторым аргументом', () => {
+    const state = createInitialState(rng, 120)
+    expect(state.best).toBe(120)
+    expect(state.score).toBe(0)
   })
 })

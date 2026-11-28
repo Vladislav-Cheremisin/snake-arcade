@@ -10,7 +10,7 @@ export const INITIAL_SNAKE: Point[] = [
 
 export const INITIAL_DIRECTION: Direction = 'right'
 
-export const SCORE_PER_FOOD = 1
+export const SCORE_PER_FOOD = 10
 
 export const DIRECTION_VECTORS: Record<Direction, Point> = {
   up: { x: 0, y: -1 },
