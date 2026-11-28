@@ -9,6 +9,7 @@ const rng = () => 0.42
 
 describe('GameBoard', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     useSnakeStore.setState(createInitialState(rng))
   })
 
@@ -16,19 +17,24 @@ describe('GameBoard', () => {
     cleanup()
   })
 
-  it('рендерит доску 20x20 и начальный счёт', () => {
+  it('рендерит доску 20x20, счёт и рекорд в HUD', () => {
     render(<GameBoard />)
     expect(screen.getByRole('grid')).toBeInTheDocument()
     expect(screen.getByText(`Счёт: 0`)).toBeInTheDocument()
+    expect(screen.getByText(`Рекорд: 0`)).toBeInTheDocument()
     expect(document.querySelectorAll('.cell')).toHaveLength(BOARD_SIZE * BOARD_SIZE)
   })
 
   it('показывает Game Over и перезапускает игру по кнопке', () => {
     render(<GameBoard />)
     act(() => {
-      useSnakeStore.setState({ status: 'gameover', score: 7 })
+      useSnakeStore.setState({ status: 'gameover', score: 7, best: 7 })
     })
-    expect(screen.getByRole('alert')).toHaveTextContent('Игра окончена')
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Игра окончена')
+    expect(alert).toHaveTextContent('Счёт: 7')
+    expect(alert).toHaveTextContent('Рекорд: 7')
+    expect(alert).toHaveTextContent('Новый рекорд!')
     fireEvent.click(screen.getByRole('button', { name: 'Начать заново' }))
     const state = useSnakeStore.getState()
     expect(state.status).toBe('playing')

@@ -31,6 +31,7 @@ export function GameBoard() {
   const snake = useSnakeStore((state) => state.snake)
   const food = useSnakeStore((state) => state.food)
   const score = useSnakeStore((state) => state.score)
+  const best = useSnakeStore((state) => state.best)
   const status = useSnakeStore((state) => state.status)
   const start = useSnakeStore((state) => state.start)
   const restart = useSnakeStore((state) => state.restart)
@@ -103,6 +104,7 @@ export function GameBoard() {
     <section className="game">
       <header className="game__hud">
         <span className="game__score">Счёт: {score}</span>
+        <span className="game__best">Рекорд: {best}</span>
         <button
           type="button"
           className="game__pause"
@@ -135,6 +137,10 @@ export function GameBoard() {
           <div className="game__overlay" role="alert">
             <h2 className="game__over-title">Игра окончена</h2>
             <p className="game__over-score">Счёт: {score}</p>
+            <p className="game__over-score">Рекорд: {best}</p>
+            {score > 0 && score >= best && (
+              <p className="game__over-record">Новый рекорд!</p>
+            )}
             <button type="button" className="game__restart" onClick={restart}>
               Начать заново
             </button>
