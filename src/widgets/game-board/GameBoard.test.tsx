@@ -17,10 +17,11 @@ describe('GameBoard', () => {
     cleanup()
   })
 
-  it('рендерит доску 20x20, счёт и рекорд в HUD', () => {
+  it('рендерит доску 20x20, счёт, уровень и рекорд в HUD', () => {
     render(<GameBoard />)
     expect(screen.getByRole('grid')).toBeInTheDocument()
     expect(screen.getByText(`Счёт: 0`)).toBeInTheDocument()
+    expect(screen.getByText(`Уровень: 1`)).toBeInTheDocument()
     expect(screen.getByText(`Рекорд: 0`)).toBeInTheDocument()
     expect(document.querySelectorAll('.cell')).toHaveLength(BOARD_SIZE * BOARD_SIZE)
   })

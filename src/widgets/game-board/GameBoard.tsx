@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useSnakeStore } from '../../features/snake/store/useSnakeStore'
 import type { Direction } from '../../features/snake/model/types'
 import { BOARD_SIZE } from '../../features/snake/model/constants'
+import { tickMsForLevel } from '../../features/snake/model/levels'
 import { useInterval } from '../../shared/hooks/useInterval'
 import { useSwipe } from '../../shared/hooks/useSwipe'
 import './GameBoard.css'
-
-const TICK_MS = 120
 
 const KEY_TO_DIRECTION: Record<string, Direction> = {
   ArrowUp: 'up',
@@ -31,6 +30,7 @@ export function GameBoard() {
   const snake = useSnakeStore((state) => state.snake)
   const food = useSnakeStore((state) => state.food)
   const score = useSnakeStore((state) => state.score)
+  const level = useSnakeStore((state) => state.level)
   const best = useSnakeStore((state) => state.best)
   const status = useSnakeStore((state) => state.status)
   const start = useSnakeStore((state) => state.start)
@@ -83,7 +83,7 @@ export function GameBoard() {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
-  useInterval(tick, status === 'playing' ? TICK_MS : null)
+  useInterval(tick, status === 'playing' ? tickMsForLevel(level) : null)
 
   const snakeCells = new Set(snake.map((segment) => cellIndex(segment.x, segment.y)))
   const headCell = cellIndex(snake[0].x, snake[0].y)
@@ -104,6 +104,7 @@ export function GameBoard() {
     <section className="game">
       <header className="game__hud">
         <span className="game__score">Счёт: {score}</span>
+        <span className="game__level">Уровень: {level}</span>
         <span className="game__best">Рекорд: {best}</span>
         <button
           type="button"

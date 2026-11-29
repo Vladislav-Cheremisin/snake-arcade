@@ -31,6 +31,20 @@ describe('useSnakeStore', () => {
     expect(after.snake).toHaveLength(lengthBefore + 1)
   })
 
+  it('tick после 5-го яблока поднимает уровень до 2', () => {
+    const before = useSnakeStore.getState()
+    useSnakeStore.setState({
+      status: 'playing',
+      applesEaten: 4,
+      level: 1,
+      food: { x: before.snake[0].x + 1, y: before.snake[0].y },
+    })
+    useSnakeStore.getState().tick(rng)
+    const after = useSnakeStore.getState()
+    expect(after.applesEaten).toBe(5)
+    expect(after.level).toBe(2)
+  })
+
   it('changeDirection запрещает разворот на 180°', () => {
     useSnakeStore.getState().changeDirection('left')
     expect(useSnakeStore.getState().direction).toBe('right')

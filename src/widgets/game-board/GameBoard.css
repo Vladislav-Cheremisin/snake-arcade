@@ -17,6 +17,12 @@
   font-weight: 700;
 }
 
+.game__level {
+  color: #7bed9f;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
 .game__best {
   color: #8b8fa3;
   font-size: 1.05rem;
