@@ -1,4 +1,5 @@
 import { resolveBestScore } from './bestScore'
+import { levelForApples } from './levels'
 import {
   BOARD_SIZE,
   DIRECTION_VECTORS,
@@ -45,6 +46,8 @@ export function createInitialState(rng: Rng = Math.random, best = 0): GameState 
     direction: INITIAL_DIRECTION,
     food: spawnFood(INITIAL_SNAKE, rng),
     score: 0,
+    applesEaten: 0,
+    level: 1,
     best,
     status: 'idle',
   }
@@ -102,10 +105,13 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
   }
 
   if (eatsFood) {
+    const applesEaten = state.applesEaten + 1
     return {
       ...state,
       snake,
       score: state.score + SCORE_PER_FOOD,
+      applesEaten,
+      level: levelForApples(applesEaten),
       food: spawnFood(snake, rng),
     }
   }

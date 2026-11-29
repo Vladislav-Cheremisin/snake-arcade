@@ -15,6 +15,10 @@ export interface GameState {
   direction: Direction
   food: Point
   score: number
+  /** Съедено яблок за игру — основа пересчёта уровня. */
+  applesEaten: number
+  /** Текущий уровень: растёт каждые 5 съеденных яблок. */
+  level: number
   /** Лучший результат за все игры (персистентен в localStorage). */
   best: number
   status: GameStatus

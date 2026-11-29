@@ -20,6 +20,8 @@ function playingState(overrides: Partial<GameState> = {}): GameState {
     direction: 'right',
     food: { x: 15, y: 10 },
     score: 0,
+    applesEaten: 0,
+    level: 1,
     best: 0,
     status: 'playing',
     ...overrides,
@@ -47,6 +49,13 @@ describe('step', () => {
     const state = playingState({ food: { x: 11, y: 10 } })
     const next = step(state, rng)
     expect(next.snake.some((segment) => segment.x === next.food.x && segment.y === next.food.y)).toBe(false)
+  })
+
+  it('после 5-го яблока поднимает уровень до 2', () => {
+    const state = playingState({ food: { x: 11, y: 10 }, applesEaten: 4, level: 1 })
+    const next = step(state, rng)
+    expect(next.applesEaten).toBe(5)
+    expect(next.level).toBe(2)
   })
 
   it('не двигается, если игра не запущена', () => {
@@ -169,6 +178,8 @@ describe('createInitialState', () => {
     const state = createInitialState(rng)
     expect(state.status).toBe('idle')
     expect(state.score).toBe(0)
+    expect(state.applesEaten).toBe(0)
+    expect(state.level).toBe(1)
     expect(state.best).toBe(0)
     expect(state.snake).toEqual(INITIAL_SNAKE)
   })
