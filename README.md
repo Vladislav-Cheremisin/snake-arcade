@@ -1,6 +1,6 @@
 # Змейка (snake-arcade)
 
-Классическая браузерная «Змейка»: поле 20×20, +10 очков за съеденную еду, столкновение со стеной или с собой завершает игру. Лучший результат (рекорд) сохраняется в localStorage и показывается в HUD рядом со счётом.
+Классическая браузерная «Змейка»: поле 20×20, +10 очков за съеденную еду, столкновение со стеной или с собой завершает игру. Лучший результат (рекорд) сохраняется в localStorage и показывается в HUD рядом со счётом. Каждые 5 съеденных яблок — новый уровень: тик ускоряется с 160 мс до минимума 70 мс, текущий уровень показан в HUD.
 
 ## Управление
 
@@ -25,11 +25,11 @@
 
 - `src/app/` — bootstrap (`main.tsx`), композиция `App`, глобальные стили
 - `src/widgets/game-board/` — виджет игры: рендер доски, клавиатура, Game Over, HUD со счётом и рекордом
-- `src/features/snake/model/` — чистая игровая логика (без React): `step`, `checkCollision`, `spawnFood` (детерминированный rng), `bestScore` (load/save в localStorage, сравнение со рекордом), константы
+- `src/features/snake/model/` — чистая игровая логика (без React): `step`, `checkCollision`, `spawnFood` (детерминированный rng), `bestScore` (load/save в localStorage, сравнение со рекордом), `levels` (`levelForApples`, `tickMsForLevel`), константы
 - `src/features/snake/store/` — zustand-стор и actions (`start`, `restart`, `changeDirection`, `togglePause`, `tick`); запись рекорда в localStorage при game over
 - `src/shared/` — `useInterval`, `useSwipe` (свайп-управление), тестовый setup
 
-Игровой тик (≈120 мс) — через `useInterval` в компоненте, не в сторе.
+Игровой тик — через `useInterval` в компоненте, не в сторе: интервал зависит от уровня (`tickMsForLevel`), на паузе/Game Over остановлен.
 
 ## Команды
 
