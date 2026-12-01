@@ -1,7 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSnakeStore } from './useSnakeStore'
 import { createInitialState } from '../model/logic'
 import { BEST_SCORE_KEY } from '../model/bestScore'
+import { resetSoundContext, SOUND_ENABLED_KEY } from '../model/sound'
+import {
+  MockAudioContext,
+  stubAudioContext,
+} from '../../../shared/test/mockAudioContext'
 
 const rng = () => 0.42
 
@@ -126,5 +131,38 @@ describe('useSnakeStore', () => {
     expect(after.status).toBe('paused')
     expect(after.snake).toEqual(snakeBefore)
     expect(after.score).toBe(scoreBefore)
+  })
+
+  it('toggleSound переключает флаг и сохраняет его в localStorage', () => {
+    expect(useSnakeStore.getState().soundEnabled).toBe(true)
+    useSnakeStore.getState().toggleSound()
+    expect(useSnakeStore.getState().soundEnabled).toBe(false)
+    expect(window.localStorage.getItem(SOUND_ENABLED_KEY)).toBe('0')
+    useSnakeStore.getState().toggleSound()
+    expect(useSnakeStore.getState().soundEnabled).toBe(true)
+    expect(window.localStorage.getItem(SOUND_ENABLED_KEY)).toBe('1')
+  })
+
+  it('поедание яблока играет звук, только если звук включён', () => {
+    stubAudioContext()
+    resetSoundContext()
+    const feed = () => {
+      const s = useSnakeStore.getState()
+      useSnakeStore.setState({
+        status: 'playing',
+        food: { x: s.snake[0].x + 1, y: s.snake[0].y },
+      })
+      useSnakeStore.getState().tick(rng)
+    }
+    useSnakeStore.setState({ soundEnabled: true })
+    feed()
+    expect(MockAudioContext.instances[0]?.oscillators.length).toBeGreaterThan(0)
+    MockAudioContext.instances = []
+    useSnakeStore.setState({ soundEnabled: false })
+    feed()
+    expect(MockAudioContext.instances).toHaveLength(0)
+    vi.unstubAllGlobals()
+    resetSoundContext()
+    useSnakeStore.setState({ soundEnabled: true })
   })
 })
