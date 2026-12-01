@@ -8,11 +8,14 @@
 - **Свайп** по полю — движение на тач-устройствах
 - Экранные кнопки-стрелки под полем — на мобильных (показываются только на тач-устройствах)
 - **Space** или **P** — пауза/продолжить; то же делает кнопка «Пауза» в HUD (работает и на тач-устройствах)
+- Кнопка **🔊/🔇** в HUD — включить/выключить звук (выбор сохраняется в localStorage, ключ `snake-arcade-sound`)
 - Автопауза при сворачивании вкладки (`visibilitychange`)
 - Первая клавиша/свайп/тап запускает игру
 - **«Начать заново»** — рестарт после Game Over (рекорд сохраняется)
 
 > Очки и рекорд: +10 за каждую еду; при Game Over рекорд обновляется, если счёт его побил, и хранится в localStorage (ключ `snake-arcade-best`).
+
+> Звук: короткие сигналы (еда, новый уровень, Game Over) синтезируются через Web Audio API — без аудиофайлов; AudioContext создаётся лениво по первому жесту, при недоступности API (jsdom) звук молча отключается.
 
 > Мобильная поддержка: свайпы (порог 30 px, `useSwipe` в `src/shared/hooks/`), экранный D-pad через медиа-запрос `(hover: none), (pointer: coarse)`, скролл при свайпе отключён (`touch-action: none` на доске).
 
@@ -25,7 +28,7 @@
 
 - `src/app/` — bootstrap (`main.tsx`), композиция `App`, глобальные стили
 - `src/widgets/game-board/` — виджет игры: рендер доски, клавиатура, Game Over, HUD со счётом и рекордом
-- `src/features/snake/model/` — чистая игровая логика (без React): `step`, `checkCollision`, `spawnFood` (детерминированный rng), `bestScore` (load/save в localStorage, сравнение со рекордом), `levels` (`levelForApples`, `tickMsForLevel`), константы
+- `src/features/snake/model/` — чистая игровая логика (без React): `step`, `checkCollision`, `spawnFood` (детерминированный rng), `bestScore` (load/save в localStorage, сравнение со рекордом), `levels` (`levelForApples`, `tickMsForLevel`), `sound` (синтез сигналов через Web Audio API + флаг звука в localStorage), константы
 - `src/features/snake/store/` — zustand-стор и actions (`start`, `restart`, `changeDirection`, `togglePause`, `tick`); запись рекорда в localStorage при game over
 - `src/shared/` — `useInterval`, `useSwipe` (свайп-управление), тестовый setup
 
