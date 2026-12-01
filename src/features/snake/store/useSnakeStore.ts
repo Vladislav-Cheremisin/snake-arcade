@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import { loadBestScore, saveBestScore } from '../model/bestScore'
 import {
+  loadSoundEnabled,
+  playSound,
+  saveSoundEnabled,
+} from '../model/sound'
+import {
   canChangeDirection,
   createInitialState,
   step,
@@ -8,15 +13,18 @@ import {
 import type { Direction, Rng } from '../model/types'
 
 export interface SnakeStore extends ReturnType<typeof createInitialState> {
+  soundEnabled: boolean
   start: () => void
   restart: () => void
   changeDirection: (direction: Direction) => void
   togglePause: () => void
+  toggleSound: () => void
   tick: (rng?: Rng) => void
 }
 
 export const useSnakeStore = create<SnakeStore>((set, get) => ({
   ...createInitialState(Math.random, loadBestScore()),
+  soundEnabled: loadSoundEnabled(),
 
   start: () => {
     if (get().status === 'idle') {
@@ -48,12 +56,27 @@ export const useSnakeStore = create<SnakeStore>((set, get) => ({
     }
   },
 
+  toggleSound: () => {
+    const soundEnabled = !get().soundEnabled
+    saveSoundEnabled(soundEnabled)
+    set({ soundEnabled })
+  },
+
   tick: (rng?: Rng) => {
     const prev = get()
     const next = step(prev, rng ?? Math.random)
     // step чистый и не трогает storage — сохраняем рекорд здесь, при изменении.
     if (next.best !== prev.best) {
       saveBestScore(next.best)
+    }
+    // Звук — тоже побочный эффект тика: сравниваем prev/next и играем событие.
+    // Сработавший только из 'playing': на gameover/паузе повторных сигналов нет.
+    if (prev.soundEnabled && prev.status === 'playing') {
+      if (next.status === 'gameover') {
+        playSound('gameOver')
+      } else if (next.applesEaten > prev.applesEaten) {
+        playSound(next.level > prev.level ? 'levelUp' : 'eat')
+      }
     }
     set(next)
   },
