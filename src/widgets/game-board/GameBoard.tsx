@@ -37,6 +37,8 @@ export function GameBoard() {
   const restart = useSnakeStore((state) => state.restart)
   const changeDirection = useSnakeStore((state) => state.changeDirection)
   const togglePause = useSnakeStore((state) => state.togglePause)
+  const soundEnabled = useSnakeStore((state) => state.soundEnabled)
+  const toggleSound = useSnakeStore((state) => state.toggleSound)
   const tick = useSnakeStore((state) => state.tick)
   const boardRef = useRef<HTMLDivElement>(null)
 
@@ -114,6 +116,15 @@ export function GameBoard() {
           aria-pressed={status === 'paused'}
         >
           {status === 'paused' ? 'Продолжить' : 'Пауза'}
+        </button>
+        <button
+          type="button"
+          className="game__sound"
+          onClick={toggleSound}
+          aria-pressed={soundEnabled}
+          aria-label="Звук"
+        >
+          <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
         </button>
         {status === 'idle' && (
           <span className="game__hint">Нажмите стрелку, WASD или свайпните, чтобы начать</span>

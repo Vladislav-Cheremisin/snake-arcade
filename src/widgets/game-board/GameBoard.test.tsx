@@ -90,4 +90,18 @@ describe('GameBoard', () => {
     fireEvent.keyDown(window, { key: ' ' })
     expect(useSnakeStore.getState().status).toBe('playing')
   })
+
+  it('кнопка звука в HUD переключает soundEnabled и aria-pressed', () => {
+    render(<GameBoard />)
+    const button = screen.getByRole('button', { name: 'Звук' })
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button)
+    expect(useSnakeStore.getState().soundEnabled).toBe(false)
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(button).toHaveTextContent('🔇')
+    fireEvent.click(button)
+    expect(useSnakeStore.getState().soundEnabled).toBe(true)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(button).toHaveTextContent('🔊')
+  })
 })
