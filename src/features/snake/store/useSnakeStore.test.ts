@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSnakeStore } from './useSnakeStore'
 import { createInitialState } from '../model/logic'
 import { BEST_SCORE_KEY } from '../model/bestScore'
+import { tickMsForPreset } from '../model/levels'
+import { SPEED_PRESET_KEY } from '../model/settings'
 import { resetSoundContext, SOUND_ENABLED_KEY } from '../model/sound'
 import {
   MockAudioContext,
@@ -141,6 +143,20 @@ describe('useSnakeStore', () => {
     useSnakeStore.getState().toggleSound()
     expect(useSnakeStore.getState().soundEnabled).toBe(true)
     expect(window.localStorage.getItem(SOUND_ENABLED_KEY)).toBe('1')
+  })
+
+  it('setSpeedPreset сохраняет пресет в localStorage', () => {
+    useSnakeStore.getState().setSpeedPreset('fast')
+    expect(useSnakeStore.getState().speedPreset).toBe('fast')
+    expect(window.localStorage.getItem(SPEED_PRESET_KEY)).toBe('fast')
+  })
+
+  it('новая игра берёт базовый тик выбранного пресета', () => {
+    useSnakeStore.getState().setSpeedPreset('calm')
+    useSnakeStore.getState().restart()
+    const state = useSnakeStore.getState()
+    expect(state.status).toBe('playing')
+    expect(tickMsForPreset(state.level, state.speedPreset)).toBe(200)
   })
 
   it('поедание яблока играет звук, только если звук включён', () => {

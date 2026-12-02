@@ -91,6 +91,36 @@ describe('GameBoard', () => {
     expect(useSnakeStore.getState().status).toBe('playing')
   })
 
+  it('панель настроек: открытие по шестерёнке, выбор пресета, aria-состояния', () => {
+    render(<GameBoard />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAttribute('aria-label', 'Настройки игры')
+    const calm = screen.getByRole('button', { name: 'Спокойный' })
+    const normal = screen.getByRole('button', { name: 'Нормальный' })
+    const fast = screen.getByRole('button', { name: 'Быстрый' })
+    expect(normal).toHaveAttribute('aria-pressed', 'true')
+    expect(calm).toHaveAttribute('aria-pressed', 'false')
+    expect(fast).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(calm)
+    expect(useSnakeStore.getState().speedPreset).toBe('calm')
+    expect(calm).toHaveAttribute('aria-pressed', 'true')
+    expect(normal).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('Escape закрывает панель настроек, игровые клавиши в панели игнорируются', () => {
+    render(<GameBoard />)
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(useSnakeStore.getState().status).toBe('idle')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('кнопка звука в HUD переключает soundEnabled и aria-pressed', () => {
     render(<GameBoard />)
     const button = screen.getByRole('button', { name: 'Звук' })
