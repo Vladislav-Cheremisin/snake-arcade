@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import { loadBestScore, saveBestScore } from '../model/bestScore'
 import {
+  loadSpeedPreset,
+  saveSpeedPreset,
+} from '../model/settings'
+import type { SpeedPreset } from '../model/settings'
+import {
   loadSoundEnabled,
   playSound,
   saveSoundEnabled,
@@ -14,17 +19,20 @@ import type { Direction, Rng } from '../model/types'
 
 export interface SnakeStore extends ReturnType<typeof createInitialState> {
   soundEnabled: boolean
+  speedPreset: SpeedPreset
   start: () => void
   restart: () => void
   changeDirection: (direction: Direction) => void
   togglePause: () => void
   toggleSound: () => void
+  setSpeedPreset: (preset: SpeedPreset) => void
   tick: (rng?: Rng) => void
 }
 
 export const useSnakeStore = create<SnakeStore>((set, get) => ({
   ...createInitialState(Math.random, loadBestScore()),
   soundEnabled: loadSoundEnabled(),
+  speedPreset: loadSpeedPreset(),
 
   start: () => {
     if (get().status === 'idle') {
@@ -60,6 +68,13 @@ export const useSnakeStore = create<SnakeStore>((set, get) => ({
     const soundEnabled = !get().soundEnabled
     saveSoundEnabled(soundEnabled)
     set({ soundEnabled })
+  },
+
+  // Тик новой игры выводится из speedPreset в GameBoard (tickMsForPreset):
+  // смена пресета здесь — и старт/рестарт подхватывают её автоматически.
+  setSpeedPreset: (preset) => {
+    saveSpeedPreset(preset)
+    set({ speedPreset: preset })
   },
 
   tick: (rng?: Rng) => {
