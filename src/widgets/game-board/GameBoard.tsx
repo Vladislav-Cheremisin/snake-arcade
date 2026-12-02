@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSnakeStore } from '../../features/snake/store/useSnakeStore'
 import type { Direction } from '../../features/snake/model/types'
 import { BOARD_SIZE } from '../../features/snake/model/constants'
-import { tickMsForLevel } from '../../features/snake/model/levels'
+import { tickMsForPreset } from '../../features/snake/model/levels'
+import { SPEED_PRESETS } from '../../features/snake/model/settings'
+import type { SpeedPreset } from '../../features/snake/model/settings'
 import { useInterval } from '../../shared/hooks/useInterval'
 import { useSwipe } from '../../shared/hooks/useSwipe'
 import './GameBoard.css'
@@ -39,8 +41,11 @@ export function GameBoard() {
   const togglePause = useSnakeStore((state) => state.togglePause)
   const soundEnabled = useSnakeStore((state) => state.soundEnabled)
   const toggleSound = useSnakeStore((state) => state.toggleSound)
+  const speedPreset = useSnakeStore((state) => state.speedPreset)
+  const setSpeedPreset = useSnakeStore((state) => state.setSpeedPreset)
   const tick = useSnakeStore((state) => state.tick)
   const boardRef = useRef<HTMLDivElement>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const applyDirection = useCallback(
     (direction: Direction) => {
@@ -54,6 +59,14 @@ export function GameBoard() {
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSettingsOpen(false)
+        return
+      }
+      // Пока открыта панель настроек — игровые клавиши не обрабатываем.
+      if (settingsOpen) {
+        return
+      }
       if (event.key === ' ' || event.key === 'p' || event.key === 'P') {
         event.preventDefault()
         togglePause()
@@ -66,7 +79,7 @@ export function GameBoard() {
       event.preventDefault()
       applyDirection(direction)
     },
-    [applyDirection, togglePause],
+    [applyDirection, togglePause, settingsOpen],
   )
 
   useEffect(() => {
@@ -85,7 +98,7 @@ export function GameBoard() {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
-  useInterval(tick, status === 'playing' ? tickMsForLevel(level) : null)
+  useInterval(tick, status === 'playing' ? tickMsForPreset(level, speedPreset) : null)
 
   const snakeCells = new Set(snake.map((segment) => cellIndex(segment.x, segment.y)))
   const headCell = cellIndex(snake[0].x, snake[0].y)
@@ -126,6 +139,15 @@ export function GameBoard() {
         >
           <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
         </button>
+        <button
+          type="button"
+          className="game__settings-open"
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Настройки"
+          aria-haspopup="dialog"
+        >
+          <span aria-hidden="true">⚙️</span>
+        </button>
         {status === 'idle' && (
           <span className="game__hint">Нажмите стрелку, WASD или свайпните, чтобы начать</span>
         )}
@@ -155,6 +177,39 @@ export function GameBoard() {
             )}
             <button type="button" className="game__restart" onClick={restart}>
               Начать заново
+            </button>
+          </div>
+        )}
+        {settingsOpen && (
+          <div
+            className="game__overlay game__settings"
+            role="dialog"
+            aria-label="Настройки игры"
+          >
+            <h2 className="game__settings-title">Скорость игры</h2>
+            <div
+              className="game__settings-presets"
+              role="group"
+              aria-label="Стартовая скорость"
+            >
+              {(Object.keys(SPEED_PRESETS) as SpeedPreset[]).map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className="game__settings-preset"
+                  aria-pressed={speedPreset === preset}
+                  onClick={() => setSpeedPreset(preset)}
+                >
+                  {SPEED_PRESETS[preset].label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="game__restart"
+              onClick={() => setSettingsOpen(false)}
+            >
+              Закрыть
             </button>
           </div>
         )}
