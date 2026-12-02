@@ -29,3 +29,17 @@ body {
   font-size: 2.5rem;
   letter-spacing: 0.1em;
 }
+
+/* Альбом на низком экране (например 640×360): убираем декоративный заголовок
+   и ужимаем отступы, чтобы страница помещалась без вертикального скрола */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app {
+    gap: 8px;
+    padding: 8px 16px;
+    min-height: 100dvh;
+  }
+
+  .app__title {
+    display: none;
+  }
+}

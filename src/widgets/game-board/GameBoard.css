@@ -290,3 +290,58 @@
 .game__pad-btn--down {
   grid-area: 3 / 2;
 }
+
+/* Альбом на малой высоте (640×360, 844×390): вся страница без вертикального
+   скрола. Доска ограничена calc-резервом под HUD+подсказку (~210px при 360px
+   высоты, ~240px при 390px), D-pad уходит в боковую колонку, а не под доску */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game {
+    display: grid;
+    grid-template-areas:
+      'hud hud'
+      'board pad';
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 16px;
+  }
+
+  .game__hud {
+    grid-area: hud;
+  }
+
+  .game__board {
+    grid-area: board;
+    width: min(90vmin, 520px, calc(100vh - 150px));
+    width: min(90vmin, 520px, calc(100dvh - 150px));
+  }
+
+  .game__controls {
+    grid-area: pad;
+  }
+
+  /* Подсказка до старта — одной компактной строкой, сжатием, без переполнения */
+  .game__hint {
+    flex-basis: 100%;
+    font-size: 0.8rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Панель настроек — компактнее; при нехватке высоты скролл внутри оверлея */
+  .game__settings {
+    gap: 8px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .game__settings-title {
+    font-size: 1.1rem;
+  }
+
+  .game__settings-preset {
+    min-height: 44px;
+  }
+}
